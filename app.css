@@ -1,10 +1,10 @@
-@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(fonts/dm-400.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(fonts/dm-500.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:600;font-display:swap;src:url(fonts/dm-600.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(fonts/dm-700.woff2) format('woff2')}
-@font-face{font-family:'DM Sans';font-weight:800;font-display:swap;src:url(fonts/dm-800.woff2) format('woff2')}
-@font-face{font-family:'Instrument Serif';font-display:swap;src:url(fonts/serif.woff2) format('woff2')}
-@font-face{font-family:'Pinyon Script';font-display:swap;src:url(fonts/script.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(dm-400.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;font-display:swap;src:url(dm-500.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:600;font-display:swap;src:url(dm-600.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:700;font-display:swap;src:url(dm-700.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:800;font-display:swap;src:url(dm-800.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-display:swap;src:url(serif.woff2) format('woff2')}
+@font-face{font-family:'Pinyon Script';font-display:swap;src:url(script.woff2) format('woff2')}
 :root{--ink:#47131C;--mute:#7A4B54;--cream:#FFF6F2;--pink:#FFD0E3;--mid:#F9BBD0;--rose:#DDA0AF;--lemon:#FFF3BF;--rest:#EDE4DF;--soft:#FBECEE;--red:#B3123A;--run:#E8174B;--line:#B58E95;--off:#73404A;--band:var(--pink);
 --candy:repeating-linear-gradient(90deg,var(--ink) 0 15px,var(--band) 15px 30px);--serif:'Instrument Serif','Nanum Myeongjo','AppleMyungjo',serif;--script:'Pinyon Script',cursive}
 *{box-sizing:border-box}
