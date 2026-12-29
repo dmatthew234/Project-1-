@@ -29,12 +29,18 @@ export const menus = [[
 ['Dinner', 'Beef and bean chilli with rice', [['beef', 90], ['bean', 100], ['pep', 80], ['tom', 200], ['rice', 150]], 'Brown the mince, then add the beans, peppers, tomatoes and chilli powder. Simmer for 25 minutes until cooked through and serve over rice.']
 ]];
 export function label(id, g) { const f = foods[id]; if (f[5] >= 40) { const n = Math.round(g / f[5]); return [f[6][0].toUpperCase() + f[6].slice(1) + (n > 1 && id !== 'bread' ? 's' : ''), String(n)]; } const n = f[6] || f[2]; return [n[0].toUpperCase() + n.slice(1), g + ' g']; }
-export function portion(week, goal) {
-const menu = menus[week]; let fixed = 0, weigh = 0;
+// Sizes one dish to match the meal it replaces, so the rest of the day keeps its balance.
+export function sized(items, kcal) {
+const all = (L) => L.reduce((a, [id, g]) => a + foods[id][0] * g / 100, 0), r = kcal / (all(items) || 1), out = items.map(([id, g]) => foods[id][5] >= 40 ? [id, Math.max(1, Math.round(g * r / foods[id][5])) * foods[id][5]] : [id, g]);
+const fixed = all(out.filter(([id]) => foods[id][5] >= 40)), k = Math.max(0.25, (kcal - fixed) / (all(out.filter(([id]) => foods[id][5] < 40)) || 1));
+return out.map(([id, g]) => foods[id][5] >= 40 ? [id, g] : [id, g * k]); }
+export const kcalIn = (items) => items.reduce((a, [id, g]) => a + foods[id][0] * g / 100, 0);
+export function portion(menu, goal) {
+let fixed = 0, weigh = 0;
 const rough = goal / menu.reduce((a, m) => a + m[2].reduce((b, [id, g]) => b + foods[id][0] * g / 100, 0), 0);
 const each = (id, g) => Math.max(1, Math.round(g * rough / foods[id][5])) * foods[id][5];
 menu.forEach((m) => m[2].forEach(([id, g]) => { const f = foods[id]; if (f[5] >= 40) fixed += f[0] * each(id, g) / 100; else weigh += f[0] * g / 100; }));
-const k = (goal - fixed) / weigh;
+const k = Math.max(0.25, (goal - fixed) / weigh);
 return menu.map((m) => { const items = m[2].map(([id, g]) => { const f = foods[id]; return [id, f[5] >= 40 ? each(id, g) : Math.max(f[5], Math.round(g * k / f[5]) * f[5])]; });
 const sum = (c) => Math.round(items.reduce((a, [id, g]) => a + foods[id][c] * g / 100, 0));
 return { slot: m[0], name: m[1], how: m[3], items, kcal: sum(0), protein: sum(1) }; });
