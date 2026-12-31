@@ -87,3 +87,24 @@ drop policy if exists "own photos" on storage.objects;
 create policy "own photos" on storage.objects for all to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- 8. Food pictures: counts lookups, 40 a day, for the first person who signed up only
+create table if not exists public.food_looks (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null default current_date,
+  n integer not null default 0,
+  primary key (user_id, day)
+);
+alter table public.food_looks enable row level security;
+revoke all on public.food_looks from anon, authenticated;
+create or replace function public.use_food_look() returns text language plpgsql security definer set search_path = '' as $$
+declare me uuid := (select auth.uid()); c integer;
+begin
+  if me is null or me is distinct from (select id from auth.users order by created_at limit 1) then return 'no'; end if;
+  insert into public.food_looks as f (user_id, n) values (me, 1)
+    on conflict (user_id, day) do update set n = f.n + 1 where f.n < 40 returning n into c;
+  delete from public.food_looks where user_id = me and day < current_date - 40;
+  return case when c is null then 'limit' else 'ok' end;
+end $$;
+revoke all on function public.use_food_look() from public, anon;
+grant execute on function public.use_food_look() to authenticated;

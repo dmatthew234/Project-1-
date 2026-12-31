@@ -53,6 +53,7 @@ export async function api(path, o = {}) {
   if (path === '/api/state') { const { rev, data } = JSON.parse(o.body), r = await rpc('save_state', { p_rev: rev, p_data: data }); if (!r.ok) return r; const j = await r.json(); return Response.json(j, { status: j.saved ? 200 : 409 }) }
   if (path === '/api/steps' && m === 'PUT') { const r = await rpc('new_step_link'); return r.ok ? Response.json({ key: await r.json() }) : r }
   if (path === '/api/steps') { const r = await db('rest/v1/step_days?select=day,n,sent_at&order=day.desc&limit=7'); if (!r.ok) return r; const L = await r.json(); return Response.json({ steps: Object.fromEntries(L.map((x) => [x.day, x.n])), last: Math.max(0, ...L.map((x) => Date.parse(x.sent_at))) }) }
+  if (path === '/api/food') return db('functions/v1/look-at-food', { method: 'POST', body: o.body, headers: json })
   const id = path.split('/').pop(), file = `${ses?.user?.id}/${id}.jpg`
   if (m === 'GET') return db(`storage/v1/object/authenticated/photos/${file}`)
   return db(`storage/v1/object/photos/${file}`, { method: m === 'PUT' ? 'POST' : 'DELETE', body: o.body, headers: m === 'PUT' ? { 'Content-Type': 'image/jpeg', 'x-upsert': 'true' } : {} })
