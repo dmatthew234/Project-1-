@@ -1,5 +1,5 @@
 // Lets the app open without signal. Data and login always go to the network.
-const C = 'fitness-club-12'
+const C = 'fitness-club-13'
 const SHELL = ['./', 'app.css', 'app.js', 'meals.js', 'dishes.js', 'auth.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'serif.woff2', 'script.woff2', ...[400, 500, 600, 700, 800].map((w) => `dm-${w}.woff2`)]
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL))) })
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== C).map((n) => caches.delete(n)))).then(() => self.clients.claim())))
