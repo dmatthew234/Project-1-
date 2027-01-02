@@ -1,5 +1,5 @@
 // The 5K plan: two runs a week, built back from race day. Every run is a list of steps the guide can play.
-// Level 0: under 3K without stopping. 1: about 3K. 2: 5K or more.
+// Level -1: brand new, built like Couch to 5K. Level 0: under 3K without stopping. 1: about 3K. 2: 5K or more.
 const MIN = 60
 const SAY = { walk: 'Walk', easy: 'Easy running', brisk: 'Fast', race: 'Race pace', tempo: 'Steady and strong', hard: 'As fast as you can keep up', stride: 'Quick and light', rest: 'Easy jog or walk' }
 export const EFFORT = { walk: 'A brisk walk', easy: 'You can chat in full sentences', brisk: 'Hard, but not a sprint', race: 'You can only say a few words', tempo: 'Just past comfortable. Short sentences only', hard: 'The fastest you can hold to the end', stride: 'Fast and relaxed for 20 seconds', rest: 'Slow right down and get your breath back' }
@@ -33,12 +33,20 @@ const long = (L, w) => {
   return { name: `Run ${r} min, walk 1 min`, why: light ? why : 'The walks let you run for longer overall. They get rarer each week.', steps: [st('walk', 4 * MIN, { n: 'Warm-up walk' }), ...Array.from({ length: n }, (_, i) => [st('easy', r * MIN, { i: i + 1, of: n }), ...(i < n - 1 ? [st('walk', MIN)] : [])]).flat(), st('walk', 4 * MIN, { n: 'Cool-down walk' })] }
 }
 const race = (L) => ({ name: '5K race', why: 'Race day. Start slower than you want to, then build.', steps: [st(L ? 'easy' : 'walk', 0, { m: 1000, e: 'race', n: 'First K: hold back', plus: 15 }), st('race', 0, { m: 3000, n: 'Middle 3K: settle in' }), st('hard', 0, { m: 1000, n: 'Last K: give it all' })] })
+// Brand new: one step for each run she's done, not for each week that goes by. [times, run minutes, walk minutes]
+export const LADDER = [[8, 1, 1.5], [8, 1, 1.5], [6, 1.5, 2], [6, 1.5, 2], [5, 2, 2], [6, 2, 2], [4, 3, 2], [5, 3, 2], [3, 5, 3], [3, 5, 2], [2, 8, 3], [2, 8, 2], [3, 6, 2], [2, 10, 3], [2, 10, 2], [2, 12, 3], [2, 12, 2], [1, 20, 0], [2, 10, 1], [1, 25, 0]]
+const half = (n) => `${Math.floor(n) || ''}${n % 1 ? '½' : ''}`
+export const rung = (i) => {
+  const [n, a, b] = LADDER[Math.max(0, Math.min(LADDER.length - 1, i))], first = i <= 0
+  return { name: n > 1 ? `Run ${half(a)} min, walk ${half(b)} min` : `Run ${a} min without stopping`, why: first ? 'Nobody starts by running 3K. One minute at a time is plenty, and slow is right.' : n === 1 ? 'You’ve built up to this. Start slower than you think you need to.' : 'A little more running than before. If you can’t chat, slow down.', steps: [st('walk', 5 * MIN, { n: 'Warm-up walk' }), ...Array.from({ length: n }, (_, j) => [st('easy', a * MIN, { n: 'Gentle run', ...(n > 1 ? { i: j + 1, of: n } : {}) }), ...(j < n - 1 ? [st('walk', b * MIN)] : [])]).flat(), st('walk', 5 * MIN, { n: 'Cool-down walk' })] }
+}
+const walkRace = { name: '5K race', why: 'Run a bit under a K, walk for a minute, and repeat. Lots of people do their first 5K this way.', steps: [...Array.from({ length: 5 }, (_, j) => [st('easy', 0, { m: j < 4 ? 920 : 980, n: j < 4 ? 'Gentle run' : 'Run to the finish', i: j + 1, of: 5 }), ...(j < 4 ? [st('walk', MIN)] : [])]).flat()] }
 /** One run. kind: fast, long, mid, race or own. w is the plan week, 1 to 12. */
-export function runFor(kind, L, w, pc, km) {
-  const r = kind === 'race' ? race(L) : kind === 'fast' ? FAST[w](L) : kind === 'long' ? long(L, Math.min(11, w)) : easyKm(km || 3, 'An easy one. Just go out and enjoy it.', kind === 'own' ? `Run ${km}K` : '')
-  const at = { walk: 660, easy: 480, brisk: 400, race: 420, tempo: 435, hard: 400, stride: 380, rest: 600 }, pace = (e) => pc?.[e] || at[e]
+export function runFor(kind, L, w, pc, km, step = 0) {
+  const r = kind === 'race' ? (L > 0 ? race(L) : walkRace) : L < 0 && kind !== 'own' ? (kind === 'last' ? { ...rung(8), name: 'Run 5 min, walk 2 min', why: 'Short and easy, so your legs are fresh for race day.', steps: [st('walk', 5 * MIN, { n: 'Warm-up walk' }), st('easy', 5 * MIN, { n: 'Gentle run', i: 1, of: 2 }), st('walk', 2 * MIN), st('easy', 5 * MIN, { n: 'Gentle run', i: 2, of: 2 }), st('walk', 5 * MIN, { n: 'Cool-down walk' })] } : rung(step)) : kind === 'fast' ? FAST[w](L) : kind === 'long' ? long(L, Math.min(11, w)) : easyKm(km || 3, 'An easy one. Just go out and enjoy it.', kind === 'own' ? `Run ${km}K` : '')
+  const at = { walk: L < 0 ? 720 : 660, easy: L < 0 ? 555 : 480, brisk: 400, race: 420, tempo: 435, hard: 400, stride: 380, rest: 600 }, pace = (e) => pc?.[e] || at[e]
   const m = r.steps.reduce((a, x) => a + (x.m || x.s / pace(x.e) * 1000), 0), s = r.steps.reduce((a, x) => a + (x.s || x.m / 1000 * pace(x.e)), 0)
-  return { ...r, kind, w, km: kind === 'race' ? 5 : kind === 'own' ? km : r.k || Math.max(1, Math.round(m / 500) / 2), mins: Math.round(s / 60) }
+  return { ...r, kind, w, km: kind === 'race' ? 5 : kind === 'own' ? km : r.k || Math.max(1, Math.round(m / 500) / 2), mins: Math.round(s / 60), mix: r.steps.filter((x) => x.e === 'easy').length > 1 && r.steps.some((x) => x.e === 'walk' && !/-/.test(x.n)) || L < 0 && kind !== 'own' }
 }
 /** Seconds per K for each effort, from her fitness now and the time she wants. Null if there's nothing to go on. */
 export function paces(now, goal) {
