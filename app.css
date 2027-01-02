@@ -81,4 +81,3 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .grip{display:flex;align-items:center;color:#B58E95;flex:none}.sort .grip{align-self:stretch;padding:0 10px 0 14px;margin:-12px 0 -12px -18px;touch-action:none;cursor:grab}.sort.alldone{background:var(--pink)}
 
 #ask{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:456px;margin:0 auto;z-index:6;border-radius:28px;padding:8px 14px 14px 18px}#ask[hidden],body.typing #ask{display:none}#ask .chip{color:var(--ink)}#app.asks .page{padding-bottom:calc(290px + env(safe-area-inset-bottom))}
-.busybar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.busybar i{display:block;height:100%;width:40%;border-radius:7px;background:var(--red);animation:busy 1.4s ease-in-out infinite alternate}@keyframes busy{to{transform:translateX(150%)}}@media(prefers-reduced-motion:reduce){.busybar i{animation:none;width:100%}}
